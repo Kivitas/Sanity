@@ -1,0 +1,15 @@
+/* The blocked-page cover. Black, calm, like the cover on other sites. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: #fff;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.emoji { font-size: 56px; line-height: 1; }
+h1 { margin: 0; font-size: 22px; font-weight: 650; max-width: 520px; }
+.quote { margin: 0; font-size: 17px; color: #e6e6e6; }
+.note { margin: 0; font-size: 13px; color: #a8a8a8; max-width: 440px; }
+button { margin-top: 10px; padding: 11px 22px; border-radius: 999px; border: 1px solid #3a3a3a;
+  background: #fff; color: #000; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+button:hover { background: #e6e6e6; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

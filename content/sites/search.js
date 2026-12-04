@@ -17,12 +17,15 @@
  *    Nothing is sent over the network, and no verdict is stored. Verdicts stay
  *    in memory for this tab only.
  *
- * If the on-device AI is not installed, the lists still work. Settings says so.
+ * Without the on-device AI (other browsers), a plain scoring rule in
+ * content/heuristic.js judges text, and a skin-tone check judges pictures.
+ * It is not AI, and it is rough: see README.
  */
 (() => {
   'use strict';
   const S = window.Sanity;
   const L = globalThis.SanityLists;
+  const H = globalThis.SanityHeuristic;
 
   const SEARCH = /(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com)$/;
   const RESULTS = '.MjjYud, .g, .b_algo, article, [data-hveid]';
@@ -165,6 +168,10 @@
       let verdict;
       try {
         verdict = payload.image ? await readableVerdict(payload) : await askBridge(payload);
+        // No on-device AI here: fall back to the plain detector (content/heuristic.js).
+        if (verdict === 'unavailable' && !payload.image) {
+          verdict = H.textVerdict(payload.text) ;
+        }
       } catch (e) {
         verdict = 'unavailable';
       }
@@ -187,7 +194,9 @@
       } catch (e) { /* no background worker: cannot read */ }
     }
     if (!dataUrl) return 'unreadable';
-    return askBridge({ kind: 'image', image: dataUrl });
+    const answer = await askBridge({ kind: 'image', image: dataUrl });
+    if (answer === 'unavailable') return H.imageVerdict(dataUrl);
+    return answer;
   }
 
   /* ------------------------------ Page decision ------------------------------ */

@@ -31,13 +31,14 @@ Every covered item shows a calm card with a short, kind line. The lines rotate, 
 
 | Where | Visible | Covered |
 |---|---|---|
-| **Instagram** | Direct messages, text, emoji, story replies (text), photos and videos friends send, one-time photos and videos, voice notes, login pages, notifications and follow requests | Feed, Reels, Explore, Stories, profiles, search. Reels, posts and story thumbnails shared in a chat. Profile pictures (a smiley instead). |
+| **Instagram** | Direct messages, text, emoji, story replies (text), photos and videos friends send, one-time photos and videos, voice notes, login pages, notifications and follow requests | Feed, Reels, Explore, Stories, profiles, search. Reels, posts and story thumbnails shared in a chat, hidden by their link as soon as they appear. Profile pictures (a smiley instead). |
 | **TikTok** | Messages, sign-in pages | Feed, videos, profiles, search. TikToks shared in chats and search results. |
 | **YouTube** | Everything except Shorts: home, videos, search, subscriptions, playlists, comments | `/shorts` pages, Shorts cards, Shorts shelves, the Shorts entry in the sidebar |
 | **YouTube Music** | Music playing, the player controls, the song list | Every thumbnail and album picture. The music video picture (the sound keeps playing). |
 | **Spotify (web)** | Music playing, the player controls, the song list | Album, playlist and artist pictures, and looping video (Canvas) |
-| **WhatsApp (web)** | Chats and text | Reels, YouTube Shorts, TikToks and posts that arrive as links. Profile pictures (a smiley instead). |
-| **Google, Bing, DuckDuckGo** | Ordinary results | Results that link to Reels, Shorts, TikToks, posts or stories. Explicit searches, explicit results and explicit pictures show the cover. Results and pictures stay hidden until they are checked. On Images pages, a picture that can't be checked is covered too. |
+| **WhatsApp (web)** | Chats and text | Reels, posts, YouTube Shorts and TikToks that arrive as links or link previews, hidden as soon as they appear. Profile pictures (a smiley instead). |
+| **Google, Bing, DuckDuckGo** | Ordinary results | Results that link to Reels, Shorts, TikToks, posts or stories, or to a blocked website. Explicit searches, explicit results and explicit pictures show the cover. Results and pictures stay hidden until they are checked. On Images pages, a picture that can't be checked is covered too. |
+| **Every site** | Everything you don't block | Websites and keywords you add to your block list, adult websites and adult words (when the adult filter is on), and focus websites during a focus session |
 
 Anything Sanity doesn't recognise is covered. A covered item can't be clicked, and there is no "reveal" button.
 
@@ -84,26 +85,29 @@ For a shorter guide, see [INSTALL.md](INSTALL.md).
 - **Toolbar badge:** blank when on, `II` when paused, `OFF` when off.
 - **Shortcut:** Alt+Shift+M opens your Instagram messages (change it at `chrome://extensions/shortcuts`).
 - **Turn-off PIN:** turning off needs your PIN. Set it in Settings.
-- **Motivational lines:** every cover shows a short, kind line, and the lines change.
+- **Motivational lines:** every cover shows a short, kind line, and there are dozens of them. They rotate.
+- **Block list:** add websites (`example.com`, subdomains included) and keywords or phrases. Pages on those websites, addresses containing those words, and search results with them are blocked. The list stays on your device.
+- **Adult filter:** on by default. Blocks a built-in list of adult websites and adult words, on any site, and in search results. Turn it off in Settings to drop that list. Explicit searches and results on Google, Bing and DuckDuckGo are still judged by meaning, as before.
+- **Focus mode:** from the toolbar popup, start a 25 or 50 minute focus. Your focus websites (Settings, with a starting set of common distractions) are blocked until the time ends. Ending early needs your PIN, if you have set one.
 - **Settings page:** your own message for the black screen, and toggles for the options above.
 - **Today's count:** a small "scrolls skipped today" note, counted on your device only. You can hide or reset it.
 - **Light and dark:** the popup and settings follow your system theme.
 
 ## Explicit content in search
 
-On Google, Bing and DuckDuckGo, Sanity judges by meaning, not by a word list:
+On Google, Bing and DuckDuckGo, Sanity covers explicit material in three steps:
 
-- **The search**: an explicit search shows the cover instead of results.
-- **Results**: a result whose title or snippet means explicit material is covered.
-- **Pictures**: a thumbnail or Images-tab picture that shows nudity or sexual content is covered.
+1. **Lists first, instantly.** Your block list and the built-in adult words check the search, each result's title and snippet, and each result's links. Nothing needs AI for this.
+2. **Meaning, where available.** If Chrome's built-in on-device AI is installed, it judges the search, results and pictures by meaning. Nothing leaves your computer, and nothing is stored. Sanity uses the AI only when it's already installed. It never starts a download.
+3. **Detection, everywhere else.** On browsers without the on-device AI (other Chromium browsers, Firefox and so on), Sanity uses a plain scoring rule in `content/heuristic.js`. It is not an AI:
+   - **Text:** words and phrases that are sexual add points. Access words next to them (free, watch, download, live, and so on) add a little. Words of study or care (education, health, research, recovery and so on) take points away. Separators and leetspeak are read back, so `p.o.r.n` and `p0rn` count. A score of 3 or more is explicit.
+   - **Pictures:** skin-coloured pixels are counted on a small copy of the picture. If about half or more of it is skin, the picture is covered. This is rough. It also catches swimwear, some portraits and skin-toned art.
 
-The judging uses Chrome's built-in on-device AI. Nothing is sent to a server, and nothing is stored. Verdicts stay in memory for that tab.
+Pictures are checked from the bytes already on the page. Sanity fetches thumbnails only from Google's, Bing's and DuckDuckGo's image hosts, and only to check them.
 
-- Sanity only uses the AI when it is already installed. It never starts a download.
-- If the AI isn't installed, Sanity **can't judge**, so searches and results show as usual. Sanity doesn't guess.
-- Picture checks need the picture's bytes. Sanity reads pictures embedded in the page, and fetches thumbnails only from Google's, Bing's and DuckDuckGo's image hosts. Other pictures are left as they are.
-- The AI can be wrong. Expect some misses and some false alarms.
-- Only search pages are covered. Instagram, TikTok and YouTube Shorts are already fully covered elsewhere in this README.
+- Search, results and pictures are covered in every case where Sanity can't decide. It shows the cover rather than guess.
+- Both the AI and the detector can be wrong. Expect some misses and some false alarms.
+- Only search pages get the search checks. Blocked websites and keywords apply to every site.
 
 ## Turning it off
 
@@ -113,13 +117,13 @@ Turning off also needs your **PIN**. Set it under Settings. It's a commitment, n
 
 ## What it can't do
 
-- It only works in Chrome on a computer. It does nothing in phone apps, and it doesn't work in other browsers yet. See the roadmap.
+- It works in Chrome on a computer, and should work in other Chromium browsers (Edge, Brave). Those are not tested yet. It does nothing in phone apps. See the roadmap.
 - It doesn't block notifications from your browser or operating system.
 - You can always disable it from `chrome://extensions`. It's a commitment tool, not a lock.
 - Websites change their layout often. When a cover stops working, Sanity fails safe where it can, and it may need an update. Please report it (see below).
 - Covered items are found by their link, by their layout, and by some words such as "story". Those checks are less certain than link detection.
 - WhatsApp: a forwarded video file can't be recognised as a Reel, so it isn't covered. A Reel or Short sent as a link is covered.
-- Explicit content on other websites is not judged. Only search pages are.
+- Explicit content on other websites is not judged by meaning. Adult websites and words, and your block list, apply everywhere.
 - Stories: Instagram stories are covered. WhatsApp status updates are not covered yet.
 
 ## Privacy
@@ -127,7 +131,9 @@ Turning off also needs your **PIN**. Set it under Settings. It's a commitment, n
 - Sanity never reads, stores or sends your messages, your searches, or your browsing history.
 - It looks at link addresses, element types and element sizes on the pages you open, so it can decide what to cover. Nothing is sent anywhere.
 - The only things saved are your settings (on/off, pause time, your message, your count, your PIN as a hash), in Chrome's own extension storage.
-- Permissions: `storage` and `alarms` (to end a pause on time), plus access to the sites listed above. No remote code, no servers, no analytics.
+- Permissions: `storage` and `alarms` (to end a pause or a focus session on time), `declarativeNetRequest` (to block your websites and keywords, and the adult filter), plus access to the sites listed above.
+- Optional: **access to all sites**. Settings asks for it only if you click the button, so that a blocked page can show Sanity's calm cover. Without it, Chrome's own blocked page appears. Sanity reads nothing on those pages.
+- No remote code, no servers, no analytics.
 
 ## How it works
 
@@ -137,13 +143,16 @@ Turning off also needs your **PIN**. Set it under Settings. It's a commitment, n
 - `content/core.js` is the shared engine: the cover screen, the covers, the link rules that spot Reels, Shorts, TikToks, posts and stories, and the page checks.
 - `content/sites/*.js` has one small file per site. Each one says what is allowed, what is covered, and how.
 - `content/ai-bridge.js` runs in the page so it can reach Chrome's built-in AI. It is the only file that does.
-- `popup/` is the toolbar window. `pages/` is the settings page. `background.js` updates the badge, ends a pause on time, and handles the shortcut.
+- `content/heuristic.js` is the detector used where there is no on-device AI: a scoring rule for text and a skin-tone check for pictures.
+- `blocklists/lists.js` holds the built-in adult websites and words, and the helpers that match them against your lists.
+- `popup/` is the toolbar window. `pages/` is the settings page. `background.js` turns your lists and focus sessions into block rules, updates the badge, and ends pauses and focus sessions on time. `pages/blocked.*` is Sanity's blocked page, shown when you allow access to all sites.
 
 ## Roadmap
 
 - [ ] **Android and iOS versions** (coming)
-- [ ] Firefox and other Chromium browsers
+- [ ] Test and support Edge, Brave and Firefox
 - [ ] WhatsApp status updates
+- [ ] Tune the detector with feedback from real use
 - [ ] Recognising forwarded Reel and Short video files in WhatsApp
 - [ ] More search engines and country domains
 - [ ] Notice when a site changes and a cover stops working

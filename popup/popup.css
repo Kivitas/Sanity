@@ -25,3 +25,4 @@ h1 { font-size: 16px; line-height: 1.2; }
 
 .foot { margin-top: 12px; text-align: center; }
 .foot a { color: var(--muted); }
+.focusCard { padding: 12px 14px; }

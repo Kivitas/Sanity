@@ -17,6 +17,8 @@ let stats = { day: '', today: 0, total: 0 };
 let cooldown = null; // { action: 'off' | 'pause', start: number }
 let pinOpen = false;
 let pinState = { pinHash: '', pinTries: 0 };
+let focusUntil = 0;
+let pinPurpose = 'off'; // 'off' (turning Sanity off) or 'focus' (ending focus early)
 
 const isPaused = () => settings.enabled && Date.now() < (settings.pausedUntil || 0);
 const isActive = () => settings.enabled && !isPaused();
@@ -56,6 +58,40 @@ function render() {
   $('cooldownView').hidden = !inCooldown;
   $('pinView').hidden = !pinOpen;
   if (inCooldown) renderCooldown();
+  renderFocus();
+}
+
+function renderFocus() {
+  const on = focusUntil > Date.now();
+  $('focusOff').hidden = on;
+  $('focusOn').hidden = !on;
+  if (!on) return;
+  const left = focusUntil - Date.now();
+  const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+  $('focusLeft').textContent = `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function startFocus(minutes) {
+  chrome.storage.local.set({ focusUntil: Date.now() + minutes * 60000 });
+}
+
+function endFocus() {
+  chrome.storage.local.set({ focusUntil: 0 });
+}
+
+// Ending focus early: no PIN set means it ends at once; a PIN means the PIN view.
+function askEndFocus() {
+  if (!pinState.pinHash) return endFocus();
+  pinOpen = true;
+  pinPurpose = 'focus';
+  $('pinInput').value = '';
+  $('pinTitle').textContent = 'Enter your PIN to end focus early.';
+  $('pinMsg').innerHTML = '&nbsp;';
+  $('pinMsg').classList.remove('bad');
+  $('pinInput').disabled = false;
+  $('pinSubmit').hidden = false;
+  setTimeout(() => $('pinInput').focus(), 0);
+  render();
 }
 
 function renderCooldown() {
@@ -97,6 +133,7 @@ function save(patch) {
 
 function openPin() {
   pinOpen = true;
+  pinPurpose = 'off';
   $('pinInput').value = '';
   if (!pinState.pinHash) {
     $('pinTitle').textContent = 'No PIN is set yet.';
@@ -117,6 +154,7 @@ function openPin() {
 
 function closePin() {
   pinOpen = false;
+  pinPurpose = 'off';
   chrome.storage.local.set({ pinTries: 0 });
   pinState.pinTries = 0;
   render();
@@ -135,7 +173,12 @@ async function submitPin() {
     chrome.storage.local.remove(['cooldown', 'pinTries']);
     pinState.pinTries = 0;
     pinOpen = false;
-    save({ enabled: false, pausedUntil: 0 });
+    if (pinPurpose === 'focus') {
+      pinPurpose = 'off';
+      endFocus();
+    } else {
+      save({ enabled: false, pausedUntil: 0 });
+    }
   } else {
     pinState.pinTries += 1;
     chrome.storage.local.set({ pinTries: pinState.pinTries });
@@ -164,14 +207,18 @@ $('confirmBtn').addEventListener('click', () => {
 $('pinSubmit').addEventListener('click', submitPin);
 $('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPin(); });
 $('pinCancel').addEventListener('click', closePin);
+$('focus25').addEventListener('click', () => startFocus(25));
+$('focus50').addEventListener('click', () => startFocus(50));
+$('focusEnd').addEventListener('click', askEndFocus);
 $('onBtn').addEventListener('click', () => save({ enabled: true, pausedUntil: 0 }));
 $('openDm').addEventListener('click', () => chrome.tabs.create({ url: 'https://www.instagram.com/direct/inbox/' }));
 $('settingsBtn').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 chrome.storage.sync.get(DEFAULTS, (stored) => {
   settings = { ...DEFAULTS, ...stored };
-  chrome.storage.local.get({ cooldown: null, stats: null, pinHash: '', pinTries: 0 }, (local) => {
+  chrome.storage.local.get({ cooldown: null, stats: null, pinHash: '', pinTries: 0, focusUntil: 0 }, (local) => {
     cooldown = local.cooldown;
+    focusUntil = local.focusUntil || 0;
     stats = local.stats || stats;
     pinState = { pinHash: local.pinHash, pinTries: local.pinTries };
     render();
@@ -183,6 +230,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local') {
     if (changes.stats && changes.stats.newValue) stats = changes.stats.newValue;
     if (changes.pinHash) pinState.pinHash = changes.pinHash.newValue || '';
+    if (changes.focusUntil) focusUntil = changes.focusUntil.newValue || 0;
   }
   render();
 });

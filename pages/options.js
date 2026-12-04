@@ -78,7 +78,8 @@ $('removePinBtn').addEventListener('click', async () => {
 /* ------------------------------ Block lists ------------------------------ */
 const MAX_SITES = globalThis.SanityLists.LIMITS.sites;
 const MAX_KEYWORDS = globalThis.SanityLists.LIMITS.keywords;
-const blockState = { blockSites: [], blockKeywords: [], blockAdult: true };
+const FOCUS_DEFAULTS = ['reddit.com', 'x.com', 'twitter.com', 'facebook.com', 'news.ycombinator.com', 'netflix.com'];
+const blockState = { blockSites: [], blockKeywords: [], blockAdult: true, focusSites: [] };
 let blockTimer = null;
 
 function blockStatus(text, bad) {
@@ -108,6 +109,7 @@ function renderList(listId, items, kind) {
 function renderBlockLists() {
   renderList('siteList', blockState.blockSites, 'blockSites');
   renderList('kwList', blockState.blockKeywords, 'blockKeywords');
+  renderList('focusList', blockState.focusSites, 'focusSites');
 }
 
 function saveBlockKey(key, value) {
@@ -121,7 +123,8 @@ function removeBlockItem(kind, item) {
   blockStatus('Removed.', false);
 }
 
-chrome.storage.sync.get({ blockSites: [], blockKeywords: [], blockAdult: true }, (s) => {
+chrome.storage.sync.get({ blockSites: [], blockKeywords: [], blockAdult: true, focusSites: FOCUS_DEFAULTS }, (s) => {
+  blockState.focusSites = s.focusSites;
   blockState.blockSites = s.blockSites;
   blockState.blockKeywords = s.blockKeywords;
   blockState.blockAdult = s.blockAdult !== false;
@@ -133,6 +136,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'sync') return;
   if (changes.blockSites) blockState.blockSites = changes.blockSites.newValue || [];
   if (changes.blockKeywords) blockState.blockKeywords = changes.blockKeywords.newValue || [];
+  if (changes.focusSites) blockState.focusSites = changes.focusSites.newValue || [];
   if (changes.blockAdult) { blockState.blockAdult = changes.blockAdult.newValue !== false; $('blockAdult').checked = blockState.blockAdult; }
   renderBlockLists();
 });
@@ -162,4 +166,34 @@ $('kwForm').addEventListener('submit', (e) => {
   saveBlockKey('blockKeywords', [...blockState.blockKeywords, word]);
   $('kwInput').value = '';
   blockStatus(`Blocked "${word}".`, false);
+});
+
+/* ------------------------------ Blocked page permission ------------------------------ */
+const ALL_SITES = { origins: ['<all_urls>'] };
+async function refreshPermission() {
+  const granted = await chrome.permissions.contains(ALL_SITES);
+  $('permState').textContent = granted
+    ? 'Allowed. Blocked pages show Sanity\'s cover.'
+    : 'Not allowed. Blocked pages show Chrome\'s blocked page.';
+  $('permBtn').textContent = granted ? 'Stop using Sanity\'s blocked page' : 'Allow Sanity\'s blocked page';
+}
+$('permBtn').addEventListener('click', async () => {
+  const granted = await chrome.permissions.contains(ALL_SITES);
+  if (granted) await chrome.permissions.remove(ALL_SITES);
+  else await chrome.permissions.request(ALL_SITES);
+  refreshPermission();
+});
+chrome.permissions.onAdded.addListener(refreshPermission);
+chrome.permissions.onRemoved.addListener(refreshPermission);
+refreshPermission();
+
+$('focusForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const domain = globalThis.SanityLists.normalizeDomain($('focusInput').value);
+  if (!domain) return blockStatus('Enter a website, like example.com.', true);
+  if (blockState.focusSites.includes(domain)) return blockStatus('That website is already on the focus list.', true);
+  if (blockState.focusSites.length >= MAX_SITES) return blockStatus(`The focus list holds up to ${MAX_SITES}.`, true);
+  saveBlockKey('focusSites', [...blockState.focusSites, domain]);
+  $('focusInput').value = '';
+  blockStatus(`Added ${domain} to focus mode.`, false);
 });

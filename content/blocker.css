@@ -107,3 +107,32 @@ html[data-sanity-state="allow"] [data-sanity-covered]::after {
   font: 600 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   text-align: center;
 }
+
+/* ---------- Shared Reels, posts, stories and Shorts in chats: hidden by their link ----------
+ * Covers the picture of a shared Reel, post or Short the moment it appears, before
+ * the scripts have looked at it. Works on the link alone, so a re-rendered picture
+ * is hidden too. */
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/reel/"],
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/reels/"],
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/p/"],
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/tv/"],
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/stories/"],
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="instagram.com/reel"],
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="instagram.com/p/"],
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="instagram.com/stories/"],
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="youtube.com/shorts"],
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="tiktok.com/"] {
+  background: #000 !important;
+}
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/reel/"] *,
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/reels/"] *,
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/p/"] *,
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/tv/"] *,
+html[data-sanity-site="instagram"][data-sanity-state="allow"] a[href*="/stories/"] *,
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="instagram.com/reel"] *,
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="instagram.com/p/"] *,
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="instagram.com/stories/"] *,
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="youtube.com/shorts"] *,
+html[data-sanity-site="whatsapp"][data-sanity-state="allow"] a[href*="tiktok.com/"] * {
+  visibility: hidden !important;
+}

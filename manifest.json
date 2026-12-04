@@ -78,6 +78,7 @@
       "js": [
         "content/quotes.js",
         "blocklists/lists.js",
+        "content/heuristic.js",
         "content/core.js",
         "content/sites/instagram.js",
         "content/sites/tiktok.js",
@@ -107,5 +108,20 @@
       "run_at": "document_start"
     }
   ],
-  "homepage_url": "https://github.com/kivitas"
+  "homepage_url": "https://github.com/kivitas",
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "pages/blocked.html",
+        "pages/blocked.css",
+        "pages/blocked.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }

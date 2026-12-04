@@ -85,8 +85,14 @@
 
       <label class="toggle">
         <input type="checkbox" id="blockAdult">
-        <span><strong>Block adult sites and searches</strong><br><span class="muted">Built-in list of adult websites and adult words, on any site, in search, and in search results. Turn off to allow them.</span></span>
+        <span><strong>Block adult sites and searches</strong><br><span class="muted">Built-in list of adult websites and adult words, on any site, and in search results. Turn off to drop that list. Explicit searches and results on Google, Bing and DuckDuckGo are still judged by meaning.</span></span>
       </label>
+
+      <div class="permRow">
+        <p class="small"><strong>Sanity's blocked page.</strong> <span class="muted">Shows Sanity's own calm cover on blocked pages. Chrome asks for access to all sites. Sanity only uses it to show the cover, and reads nothing.</span></p>
+        <p id="permState" class="small muted">&nbsp;</p>
+        <button id="permBtn" type="button">Allow Sanity's blocked page</button>
+      </div>
 
       <h3 class="field">Websites</h3>
       <form id="siteForm" class="addRow">
@@ -102,6 +108,14 @@
       </form>
       <ul id="kwList" class="blockList" aria-label="Blocked keywords"></ul>
       <p class="muted small">A keyword blocks any page whose address or search includes it, and any search result that mentions it. Matching ignores capitals. Keep keywords specific: a short word also matches longer words that contain it.</p>
+
+      <h3 class="field">Focus mode websites</h3>
+      <p class="muted small">Focus mode (in the toolbar popup) blocks these websites for its set time, along with your block list. Starts with a few common distractions; change them as you like.</p>
+      <form id="focusForm" class="addRow">
+        <input id="focusInput" type="text" maxlength="200" placeholder="example.com" aria-label="Focus website to add" autocomplete="off">
+        <button type="submit">Add focus website</button>
+      </form>
+      <ul id="focusList" class="blockList" aria-label="Focus mode websites"></ul>
       <p id="blockStatus" class="small" role="status" aria-live="polite">&nbsp;</p>
     </section>
 
@@ -138,7 +152,7 @@
       <ul>
         <li><strong>Shortcut:</strong> Alt+Shift+M opens your messages. Change it at <code>chrome://extensions/shortcuts</code>.</li>
         <li><strong>Turning off</strong> takes 30 seconds, then your PIN. Turning on is instant.</li>
-        <li><strong>Blocking:</strong> your lists and the adult filter work without AI. Explicit content in search (Google, Bing, DuckDuckGo) is also judged by meaning, using Chrome's built-in on-device AI when it's installed. Nothing leaves your computer. If the AI isn't installed, results still follow your lists and the adult filter.</li>
+        <li><strong>Blocking:</strong> your lists and the adult filter work without AI. Explicit content in search (Google, Bing, DuckDuckGo) is also judged by meaning, using Chrome's built-in on-device AI when it's installed. Nothing leaves your computer. Without it, Sanity uses a plain scoring rule (not AI) on the text and pictures, so results are still judged.</li>
         <li><strong>Adult filter limits:</strong> the built-in list is a best effort. New adult sites appear all the time, so add any that get through to your website list.</li>
         <li><strong>Privacy:</strong> Sanity never reads, stores or sends your messages or searches. Nothing leaves your browser.</li>
         <li><strong>Limits:</strong> desktop Chrome only. Phone apps and system notifications aren't covered. Sites change their layout often, so some covers may need an update.</li>

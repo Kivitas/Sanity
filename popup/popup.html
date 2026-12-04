@@ -32,6 +32,20 @@
       <button id="pauseBtn" class="quiet" type="button">Pause 10 min</button>
       <button id="offBtn" class="quiet" type="button">Turn off</button>
     </div>
+
+    <div class="card focusCard">
+      <div id="focusOff">
+        <p class="small"><strong>Focus mode</strong> <span class="muted">blocks your focus websites for a set time.</span></p>
+        <div class="split">
+          <button id="focus25" class="quiet" type="button">Focus 25 min</button>
+          <button id="focus50" class="quiet" type="button">Focus 50 min</button>
+        </div>
+      </div>
+      <div id="focusOn" hidden>
+        <p><strong>Focus on.</strong> <span class="muted">Back to normal in <span id="focusLeft">0:00</span>.</span></p>
+        <button id="focusEnd" class="quiet wide" type="button">End focus early</button>
+      </div>
+    </div>
   </section>
 
   <section id="cooldownView" hidden>

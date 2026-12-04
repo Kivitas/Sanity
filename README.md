@@ -63,7 +63,9 @@ For a shorter guide, see [INSTALL.md](INSTALL.md).
 
 ### Packed `.crx` file (optional)
 
-`sanity.crx` in this repo is an older packed build (0.3.0). Chrome blocks `.crx` files from installing outside the Chrome Web Store, so use **Load unpacked** to run Sanity. To pack a new one:
+`sanity.crx` in this repo is a packed build of version 0.5.0. Chrome blocks `.crx` files from installing outside the Chrome Web Store, so use **Load unpacked** to run Sanity.
+
+> The packed build has its own extension ID, which is different from any earlier packed build. An earlier `.crx` (signed with a key that is not kept in this repo) cannot be updated to this one. To pack a new one:
 
 1. Go to `chrome://extensions`, turn on **Developer mode**, and click **Pack extension**.
 2. **Extension root directory:** the folder with `manifest.json`.
@@ -85,7 +87,7 @@ For a shorter guide, see [INSTALL.md](INSTALL.md).
 - **Toolbar badge:** blank when on, `II` when paused, `OFF` when off.
 - **Shortcut:** Alt+Shift+M opens your Instagram messages (change it at `chrome://extensions/shortcuts`).
 - **Turn-off PIN:** turning off needs your PIN. Set it in Settings.
-- **Motivational lines:** every cover shows a short, kind line, and there are dozens of them. They rotate.
+- **Motivational lines:** every cover shows a short, kind line. There are over 170, some from known authors (Marcus Aurelius, Seneca, Epictetus, Kafka and others), and they rotate.
 - **Block list:** add websites (`example.com`, subdomains included) and keywords or phrases. Pages on those websites, addresses containing those words, and search results with them are blocked. The list stays on your device.
 - **Adult filter:** on by default. Blocks a built-in list of adult websites and adult words, on any site, and in search results. Turn it off in Settings to drop that list. Explicit searches and results on Google, Bing and DuckDuckGo are still judged by meaning, as before.
 - **Focus mode:** from the toolbar popup, start a 25 or 50 minute focus. Your focus websites (Settings, with a starting set of common distractions) are blocked until the time ends. Ending early needs your PIN, if you have set one.

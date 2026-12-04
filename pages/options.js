@@ -74,3 +74,92 @@ $('removePinBtn').addEventListener('click', async () => {
   $('curPin').value = '';
   pinStatus('PIN removed. Turning off no longer needs one.', false);
 });
+
+/* ------------------------------ Block lists ------------------------------ */
+const MAX_SITES = globalThis.SanityLists.LIMITS.sites;
+const MAX_KEYWORDS = globalThis.SanityLists.LIMITS.keywords;
+const blockState = { blockSites: [], blockKeywords: [], blockAdult: true };
+let blockTimer = null;
+
+function blockStatus(text, bad) {
+  $('blockStatus').textContent = text;
+  $('blockStatus').classList.toggle('bad', !!bad);
+  clearTimeout(blockTimer);
+  blockTimer = setTimeout(() => { $('blockStatus').innerHTML = '&nbsp;'; $('blockStatus').classList.remove('bad'); }, 2500);
+}
+
+function renderList(listId, items, kind) {
+  const ul = $(listId);
+  ul.replaceChildren(...items.map((item) => {
+    const li = document.createElement('li');
+    const text = document.createElement('span');
+    text.textContent = item;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'quiet';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', `Remove ${item}`);
+    remove.addEventListener('click', () => removeBlockItem(kind, item));
+    li.append(text, remove);
+    return li;
+  }));
+}
+
+function renderBlockLists() {
+  renderList('siteList', blockState.blockSites, 'blockSites');
+  renderList('kwList', blockState.blockKeywords, 'blockKeywords');
+}
+
+function saveBlockKey(key, value) {
+  blockState[key] = value;
+  chrome.storage.sync.set({ [key]: value });
+  renderBlockLists();
+}
+
+function removeBlockItem(kind, item) {
+  saveBlockKey(kind, blockState[kind].filter((x) => x !== item));
+  blockStatus('Removed.', false);
+}
+
+chrome.storage.sync.get({ blockSites: [], blockKeywords: [], blockAdult: true }, (s) => {
+  blockState.blockSites = s.blockSites;
+  blockState.blockKeywords = s.blockKeywords;
+  blockState.blockAdult = s.blockAdult !== false;
+  $('blockAdult').checked = blockState.blockAdult;
+  renderBlockLists();
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync') return;
+  if (changes.blockSites) blockState.blockSites = changes.blockSites.newValue || [];
+  if (changes.blockKeywords) blockState.blockKeywords = changes.blockKeywords.newValue || [];
+  if (changes.blockAdult) { blockState.blockAdult = changes.blockAdult.newValue !== false; $('blockAdult').checked = blockState.blockAdult; }
+  renderBlockLists();
+});
+
+$('blockAdult').addEventListener('change', (e) => {
+  chrome.storage.sync.set({ blockAdult: e.target.checked });
+  blockStatus('Saved.', false);
+});
+
+$('siteForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const domain = globalThis.SanityLists.normalizeDomain($('siteInput').value);
+  if (!domain) return blockStatus('Enter a website, like example.com.', true);
+  if (blockState.blockSites.includes(domain)) return blockStatus('That website is already on the list.', true);
+  if (blockState.blockSites.length >= MAX_SITES) return blockStatus(`The website list holds up to ${MAX_SITES}.`, true);
+  saveBlockKey('blockSites', [...blockState.blockSites, domain]);
+  $('siteInput').value = '';
+  blockStatus(`Blocked ${domain}.`, false);
+});
+
+$('kwForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const word = globalThis.SanityLists.normalizeKeyword($('kwInput').value);
+  if (!word) return blockStatus('Use 2 to 60 characters.', true);
+  if (blockState.blockKeywords.includes(word)) return blockStatus('That keyword is already on the list.', true);
+  if (blockState.blockKeywords.length >= MAX_KEYWORDS) return blockStatus(`The keyword list holds up to ${MAX_KEYWORDS}.`, true);
+  saveBlockKey('blockKeywords', [...blockState.blockKeywords, word]);
+  $('kwInput').value = '';
+  blockStatus(`Blocked "${word}".`, false);
+});

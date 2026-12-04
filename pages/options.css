@@ -22,3 +22,11 @@ footer { text-align: center; margin-top: 8px; }
 .pin { display: block; width: 100%; max-width: 260px; padding: 10px 12px; margin-bottom: 10px; font: 600 18px system-ui, sans-serif; letter-spacing: .25em; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 #pinStatus.bad { color: var(--warn); }
+.addRow { display: flex; gap: 8px; flex-wrap: wrap; }
+.addRow input { flex: 1 1 200px; }
+.blockList { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.blockList:empty { display: none; }
+.blockList li { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.blockList li button { padding: 4px 10px; font-size: 12px; }
+#blockStatus.bad { color: var(--warn); }

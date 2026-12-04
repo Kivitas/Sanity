@@ -86,6 +86,8 @@
   }
 
   // Returns 'reel' | 'post' | 'story' | 'short' | 'tiktok' | null for a URL string.
+  S.unwrapRedirect = unwrapRedirect;
+
   S.classifyUrl = (href, base) => {
     let url;
     try { url = unwrapRedirect(new URL(href, base || location.href)); } catch (e) { return null; }

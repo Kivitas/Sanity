@@ -7,7 +7,8 @@
   "minimum_chrome_version": "111",
   "permissions": [
     "storage",
-    "alarms"
+    "alarms",
+    "declarativeNetRequest"
   ],
   "host_permissions": [
     "https://*.instagram.com/*",
@@ -76,6 +77,7 @@
       ],
       "js": [
         "content/quotes.js",
+        "blocklists/lists.js",
         "content/core.js",
         "content/sites/instagram.js",
         "content/sites/tiktok.js",

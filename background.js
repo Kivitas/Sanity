@@ -1,6 +1,9 @@
-/* Sanity service worker: toolbar badge, pause timer, welcome page, shortcut.
+/* Sanity service worker: toolbar badge, pause timer, welcome page, shortcut,
+   and the block lists (websites, keywords, adult content).
    It never touches page content and makes no network requests. */
 'use strict';
+
+importScripts('blocklists/lists.js');
 
 const DEFAULTS = { enabled: true, pausedUntil: 0 };
 const INBOX = 'https://www.instagram.com/direct/inbox/';
@@ -38,6 +41,69 @@ chrome.storage.onChanged.addListener((changes, area) => {
 chrome.commands.onCommand.addListener((command) => {
   if (command === 'open-messages') chrome.tabs.create({ url: INBOX });
 });
+
+/* Block lists. Page loads (main frame only) are blocked when the address is on
+ * the user's website list, when the address contains a keyword from the user's
+ * list, or, with blockAdult on, when it is an adult site or contains an adult
+ * word. Works on every site and needs no page access: a redirect to a Sanity
+ * page would need access to every site, so Chrome's blocked page is shown
+ * instead. Search results are covered by Sanity itself (content/sites/search.js).
+ * Rules are rebuilt whenever the lists change. Nothing is sent anywhere.
+ */
+const BLOCK_DEFAULTS = { blockSites: [], blockKeywords: [], blockAdult: true };
+const BLOCK_KEYS = Object.keys(BLOCK_DEFAULTS);
+
+function buildBlockRules(s) {
+  const L = globalThis.SanityLists;
+  const rules = [];
+  const main = ['main_frame'];
+  const block = { type: 'block' };
+  const unique = (list) => [...new Set(list)];
+
+  const sites = unique((s.blockSites || []).map(L.normalizeDomain).filter(Boolean)).slice(0, L.LIMITS.sites);
+  if (sites.length) {
+    rules.push({ id: 0, priority: 1, action: block, condition: { requestDomains: sites, resourceTypes: main } });
+  }
+  if (s.blockAdult) {
+    rules.push({ id: 0, priority: 1, action: block, condition: { requestDomains: L.ADULT_DOMAINS, resourceTypes: main } });
+    // One rule per word: Chrome caps each regex at 2 KB, and one bad rule drops the whole batch.
+    for (const kw of L.ADULT_KEYWORDS) {
+      rules.push({
+        id: 0, priority: 1, action: block,
+        condition: { regexFilter: L.urlPattern(kw), isUrlFilterCaseSensitive: false, resourceTypes: main },
+      });
+    }
+  }
+  const words = unique((s.blockKeywords || []).map(L.normalizeKeyword).filter(Boolean)).slice(0, L.LIMITS.keywords);
+  for (const kw of words) {
+    rules.push({
+      id: 0, priority: 1, action: block,
+      condition: { regexFilter: L.urlPattern(kw), isUrlFilterCaseSensitive: false, resourceTypes: main },
+    });
+  }
+  rules.forEach((rule, i) => { rule.id = i + 1; });
+  return rules;
+}
+
+let blockQueue = Promise.resolve();
+function syncBlockRules() {
+  blockQueue = blockQueue.then(async () => {
+    const s = await chrome.storage.sync.get(BLOCK_DEFAULTS);
+    const existing = await chrome.declarativeNetRequest.getDynamicRules();
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: existing.map((r) => r.id),
+      addRules: buildBlockRules(s),
+    });
+  }).catch((e) => console.warn('[Sanity] block lists not applied', e));
+  return blockQueue;
+}
+
+chrome.runtime.onInstalled.addListener(syncBlockRules);
+chrome.runtime.onStartup.addListener(syncBlockRules);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && BLOCK_KEYS.some((k) => k in changes)) syncBlockRules();
+});
+syncBlockRules();
 
 /* Explicit-image check: search engines serve thumbnails from a few image hosts.
  * A content script cannot read those bytes across sites, so the service worker

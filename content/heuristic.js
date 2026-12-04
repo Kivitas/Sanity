@@ -18,17 +18,30 @@
  */
 (() => {
   'use strict';
+  // Stems: a word that starts with one of these counts (pornhub, pornstars, nudes).
   const STRONG = ['porn', 'hentai', 'nude', 'nudes', 'nudity', 'nsfw', 'onlyfans', 'blowjob', 'handjob',
-    'cumshot', 'bdsm', 'xxx', 'milf', 'fapping', 'dildo', 'orgy', 'sextape', 'camgirl', 'hardcore'];
+    'cumshot', 'bdsm', 'xxx', 'milf', 'fapping', 'dildo', 'orgy', 'sextape', 'camgirl', 'hardcore',
+    'pornstar', 'pornografi', 'sexcam', 'sexting', 'xvideo', 'xhamster', 'chaturbate', 'stripchat',
+    'nudist', 'striptease', 'escortgirl', 'fleshlight', 'creampie', 'gangbang', 'deepthroat'];
+  // Whole words only (a stem would catch "pussycat" or "cocktail"). Each worth 2.
+  const MEDIUM = ['pussy', 'boobs', 'boobies', 'tits', 'horny', 'fuck', 'fucking', 'sexo', 'erotico',
+    'nipples', 'topless'];
   // Phrases of two words (checked on word tokens), each worth 2.
   const PHRASES = [
     ['sex', 'video'], ['sex', 'videos'], ['sex', 'cam'], ['sex', 'cams'], ['sex', 'chat'], ['sex', 'tape'],
     ['sex', 'pics'], ['sex', 'photos'], ['sex', 'porn'], ['anal', 'sex'], ['live', 'sex'], ['sex', 'webcam'],
     ['nude', 'pics'], ['nude', 'photos'], ['free', 'porn'], ['adult', 'videos'], ['adult', 'content'],
   ];
-  const WEAK = { sex: 1, sexy: 1, erotic: 2, erotica: 2, naked: 1, sexual: 1 };
-  const ACCESS = new Set(['free', 'watch', 'download', 'live', 'stream', 'hd', 'cam', 'cams', 'tube',
-    'leak', 'leaked', 'pics', 'pictures', 'videos', 'video', 'photos', 'watch', 'now', 'hot']);
+  const WEAK = { sex: 1, sexy: 1, erotic: 2, erotica: 2, naked: 1, sexual: 1, adult: 1, seductive: 1 };
+  // Age gate marker ("18+", "18 plus") in the raw text, before normalising.
+  const AGE_GATE = /(^|[^0-9])18\s*(\+|plus)(?![0-9])/i;
+  const ACCESS = new Set(['free', 'gratis', 'watch', 'download', 'live', 'stream', 'hd', 'cam', 'cams', 'tube',
+    'leak', 'leaked', 'pics', 'pictures', 'videos', 'video', 'photos', 'now', 'hot']);
+  // Words that make an access word count as a request for explicit material.
+  const ANCHOR = new Set(['sex', 'sexo', 'nude', 'nudes', 'porn', 'erotic', 'erotico', 'fuck', 'fucking',
+    'boobs', 'tits', 'pussy', 'horny', 'xxx', 'milf', 'nsfw', 'hentai']);
+  // "nudity-free", "sex free" and the like: a negation, not an explicit word.
+  const NEGATED = /\b(nud\w*|sex|sexual|erotic\w*) (free|less)\b(?! (video|videos|pics|photos|cam|cams|tube|download|watch|live|stream|porn|sites?)\b)/g;
   const CARE = new Set(['education', 'educational', 'health', 'research', 'study', 'studies', 'awareness',
     'therapy', 'counseling', 'counselling', 'recovery', 'prevention', 'law', 'laws', 'policy', 'history',
     'science', 'biology', 'anatomy', 'consent', 'addiction', 'abuse', 'survivor', 'survivors', 'news']);
@@ -57,6 +70,9 @@
       const inSquashed = term.length >= 4 && squashed.includes(term);
       if (inTokens || inSquashed) { hit.add(term); score += 3; }
     }
+    for (const word of MEDIUM) {
+      if (tokens.includes(word)) { score += 2; }
+    }
     for (const [a, b] of PHRASES) {
       for (let i = 0; i < tokens.length - 1; i++) {
         if (tokens[i] === a && tokens[i + 1] === b) { score += 2; break; }
@@ -66,17 +82,23 @@
       if (WEAK[t]) score += WEAK[t];
       // Access words near an explicit word make it a request for explicit material.
       const near = tokens.slice(Math.max(0, i - 3), i + 4);
-      if (ACCESS.has(t) && near.some((x) => x === 'sex' || x === 'nude' || x === 'porn' || x === 'erotic')) {
+      if (ACCESS.has(t) && near.some((x) => ANCHOR.has(x))) {
         score += 1;
       }
     });
     const care = tokens.filter((t) => CARE.has(t)).length;
     score -= Math.min(4, care * 2);
+    const negated = (norm.match(NEGATED) || []).length;
+    score -= Math.min(score, negated * 3);
     return score;
   }
 
+  function scoreRaw(text) {
+    return scoreText(text) + (AGE_GATE.test(String(text || '')) ? 2 : 0);
+  }
+
   function textVerdict(text) {
-    return scoreText(text) >= THRESHOLD ? 'yes' : 'no';
+    return scoreRaw(text) >= THRESHOLD ? 'yes' : 'no';
   }
 
   // Skin-coloured share of pixels on a 48 x 48 copy of the picture.
@@ -116,5 +138,5 @@
     });
   }
 
-  globalThis.SanityHeuristic = { scoreText, textVerdict, imageVerdict, THRESHOLD, SKIN_LIMIT };
+  globalThis.SanityHeuristic = { scoreText: scoreRaw, textVerdict, imageVerdict, THRESHOLD, SKIN_LIMIT };
 })();

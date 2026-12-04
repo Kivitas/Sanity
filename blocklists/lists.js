@@ -31,6 +31,11 @@
     'sex porn', 'sextape', 'sexcam', 'anal sex',
   ];
 
+  // Unknown adult sites often have one of these in their name (xxx-videos.net).
+  // Checked on the site's own name, not on any word inside it.
+  const ADULT_HOST_STEMS = ['porn', 'xxx', 'hentai', 'sexcam', 'nsfw', 'milf', 'onlyfans', 'xvideo',
+    'xhamster', 'chaturbate', 'stripchat', 'bongacam', 'camgirl'];
+
   const LIMITS = { sites: 200, keywords: 100, keywordMax: 60 };
 
   const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -87,5 +92,12 @@
     hostMatches,
     textHasKeyword,
     urlPattern,
+    // True when a host name looks adult: the site's own name (the label before
+    // the top-level domain, so not "www") contains an adult stem.
+    adultHost(host) {
+      const parts = String(host || '').toLowerCase().split('.');
+      const label = (parts.length > 1 ? parts[parts.length - 2] : parts[0]).replace(/[^a-z0-9]/g, '');
+      return ADULT_HOST_STEMS.some((stem) => label.includes(stem));
+    },
   };
 })();

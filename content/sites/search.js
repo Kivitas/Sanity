@@ -73,7 +73,7 @@
   // Whether a web address is on a block list.
   function listedHost(host) {
     if (lists.sites.some((d) => L.hostMatches(host, d))) return true;
-    return lists.adult && L.ADULT_DOMAINS.some((d) => L.hostMatches(host, d));
+    return lists.adult && (L.ADULT_DOMAINS.some((d) => L.hostMatches(host, d)) || L.adultHost(host));
   }
 
   // A result whose links go to a blocked website.

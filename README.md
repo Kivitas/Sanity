@@ -166,6 +166,8 @@ npm install
 npm test
 ```
 
+`npm test` also runs `tests/heuristic.js`, labelled cases for the detector without AI and the adult host check. Add a case there whenever you change a word list.
+
 Passing tests show the logic works. They do not prove that the selectors still match the live site. Checking the live site by hand is still needed. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 To regenerate the screenshots above: `npm run screenshots`.
